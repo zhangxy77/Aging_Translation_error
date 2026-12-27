@@ -461,7 +461,7 @@ Fig3d<-ggplot(data, aes(x = type, y = percent, fill = direction)) +
   annotate("segment", x = 1, xend = 2, y = 105, yend = 105)+
   annotate("text",x=1.5,y=110,label=expression(italic(P) * " = " * "0.01" ),size=3)+
   scale_fill_manual(
-    values = c("Observed < Null expectation" = "#90BEE0", "Observed >= Null expectation" = "#E6F1F3"), 
+    values = c("Observed < Null expectation" = "#E6F1F3", "Observed >= Null expectation" = "#90BEE0"), 
     name = "Average aged-versus-young relative\nincreases in error rates"  
   )
 
