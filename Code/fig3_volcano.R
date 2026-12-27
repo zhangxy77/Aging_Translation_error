@@ -77,7 +77,7 @@ dfmtr_onecodonToOneAA<-mclapply(allSubsType, function(thistype){
   codon=strsplit(thistype," to ")[[1]][1]
   destination=strsplit(thistype," to ")[[1]][2]
   if(nrow(eachtype)==0){return(data.frame(codon,destination,effeSize=NA,pvalue=NA))}
-  pvalue<- (wilcox.test(eachtype$young,eachtype$old,alternative="l"))$p.value 
+  pvalue<- (wilcox.test(eachtype$young,eachtype$old))$p.value 
   effeSize<-mean(eachtype$old,na.rm=T)/mean(eachtype$young,na.rm=T)
   rel <- (mean(eachtype$old,na.rm=T)-mean(eachtype$young,na.rm=T))/
     ((mean(eachtype$old,na.rm=T)+mean(eachtype$young,na.rm=T))/2)
@@ -90,7 +90,7 @@ dfmtr_onecodonToOneAA<-mclapply(allSubsType, function(thistype){
 dfmtr_allCodnToOneAA<-mclapply(amino_acids, function(thistype){
   eachtype<-dfsubs_compile%>%filter(destination==thistype)
   if(nrow(eachtype)==0){return(data.frame(codon="allCodon",destination=thistype,effeSize=NA,pvalue=NA))}
-  pvalue<- (wilcox.test(eachtype$young,eachtype$old,alternative="l"))$p.value 
+  pvalue<- (wilcox.test(eachtype$young,eachtype$old))$p.value 
   effeSize<-mean(eachtype$old,na.rm=T)/mean(eachtype$young,na.rm=T)
   rel <- (mean(eachtype$old,na.rm=T)-mean(eachtype$young,na.rm=T))/
     ((mean(eachtype$old,na.rm=T)+mean(eachtype$young,na.rm=T))/2)
@@ -101,7 +101,7 @@ dfmtr_allCodnToOneAA<-mclapply(amino_acids, function(thistype){
 dfmtr_oneCodonToallAA<-mclapply(AllCodons, function(thistype){
   eachtype<-dfsubs_compile%>%filter(codon==thistype)
   if(nrow(eachtype)==0){return(data.frame(codon=thistype,destination="allAA",effeSize=NA,pvalue=NA))}
-  pvalue<- (wilcox.test(eachtype$young,eachtype$old,alternative="l"))$p.value 
+  pvalue<- (wilcox.test(eachtype$young,eachtype$old))$p.value 
   effeSize<-mean(eachtype$old,na.rm=T)/mean(eachtype$young,na.rm=T)
   rel <- (mean(eachtype$old,na.rm=T)-mean(eachtype$young,na.rm=T))/
     ((mean(eachtype$old,na.rm=T)+mean(eachtype$young,na.rm=T))/2)
@@ -194,7 +194,7 @@ dfmtr_onecodonToOneAA<-mclapply(allSubsType, function(thistype){
   codon=strsplit(thistype," to ")[[1]][1]
   destination=strsplit(thistype," to ")[[1]][2]
   if(nrow(eachtype)==0){return(data.frame(codon,destination,effeSize=NA,pvalue=NA))}
-  pvalue<- (wilcox.test(eachtype$young,eachtype$old,alternative="l"))$p.value 
+  pvalue<- (wilcox.test(eachtype$young,eachtype$old))$p.value 
   effeSize<-mean(eachtype$old,na.rm=T)/mean(eachtype$young,na.rm=T)
   rel <- (mean(eachtype$old,na.rm=T)-mean(eachtype$young,na.rm=T))/
     ((mean(eachtype$old,na.rm=T)+mean(eachtype$young,na.rm=T))/2)
@@ -207,7 +207,7 @@ dfmtr_onecodonToOneAA<-mclapply(allSubsType, function(thistype){
 dfmtr_allCodnToOneAA<-mclapply(amino_acids, function(thistype){
   eachtype<-dfsubs_compile%>%filter(destination==thistype)
   if(nrow(eachtype)==0){return(data.frame(codon="allCodon",destination=thistype,effeSize=NA,pvalue=NA))}
-  pvalue<- (wilcox.test(eachtype$young,eachtype$old,alternative="l"))$p.value 
+  pvalue<- (wilcox.test(eachtype$young,eachtype$old))$p.value 
   effeSize<-mean(eachtype$old,na.rm=T)/mean(eachtype$young,na.rm=T)
   rel <- (mean(eachtype$old,na.rm=T)-mean(eachtype$young,na.rm=T))/
     ((mean(eachtype$old,na.rm=T)+mean(eachtype$young,na.rm=T))/2)
@@ -218,7 +218,7 @@ dfmtr_allCodnToOneAA<-mclapply(amino_acids, function(thistype){
 dfmtr_oneCodonToallAA<-mclapply(AllCodons, function(thistype){
   eachtype<-dfsubs_compile%>%filter(codon==thistype)
   if(nrow(eachtype)==0){return(data.frame(codon=thistype,destination="allAA",effeSize=NA,pvalue=NA))}
-  pvalue<- (wilcox.test(eachtype$young,eachtype$old,alternative="l"))$p.value 
+  pvalue<- (wilcox.test(eachtype$young,eachtype$old))$p.value 
   effeSize<-mean(eachtype$old,na.rm=T)/mean(eachtype$young,na.rm=T)
   rel <- (mean(eachtype$old,na.rm=T)-mean(eachtype$young,na.rm=T))/
     ((mean(eachtype$old,na.rm=T)+mean(eachtype$young,na.rm=T))/2)
@@ -310,7 +310,7 @@ dfmtr_onecodonToOneAA<-mclapply(allSubsType, function(thistype){
   codon=strsplit(thistype," to ")[[1]][1]
   destination=strsplit(thistype," to ")[[1]][2]
   if(nrow(eachtype)==0){return(data.frame(codon,destination,effeSize=NA,pvalue=NA))}
-  pvalue<- (wilcox.test(eachtype$young,eachtype$old,alternative="l"))$p.value 
+  pvalue<- (wilcox.test(eachtype$young,eachtype$old))$p.value 
   effeSize<-mean(eachtype$old,na.rm=T)/mean(eachtype$young,na.rm=T)
   rel <- (mean(eachtype$old,na.rm=T)-mean(eachtype$young,na.rm=T))/
     ((mean(eachtype$old,na.rm=T)+mean(eachtype$young,na.rm=T))/2)
@@ -323,7 +323,7 @@ dfmtr_onecodonToOneAA<-mclapply(allSubsType, function(thistype){
 dfmtr_allCodnToOneAA<-mclapply(amino_acids, function(thistype){
   eachtype<-dfsubs_compile%>%filter(destination==thistype)
   if(nrow(eachtype)==0){return(data.frame(codon="allCodon",destination=thistype,effeSize=NA,pvalue=NA))}
-  pvalue<- (wilcox.test(eachtype$young,eachtype$old,alternative="l"))$p.value 
+  pvalue<- (wilcox.test(eachtype$young,eachtype$old))$p.value 
   effeSize<-mean(eachtype$old,na.rm=T)/mean(eachtype$young,na.rm=T)
   rel <- (mean(eachtype$old,na.rm=T)-mean(eachtype$young,na.rm=T))/
     ((mean(eachtype$old,na.rm=T)+mean(eachtype$young,na.rm=T))/2)
@@ -334,7 +334,7 @@ dfmtr_allCodnToOneAA<-mclapply(amino_acids, function(thistype){
 dfmtr_oneCodonToallAA<-mclapply(AllCodons, function(thistype){
   eachtype<-dfsubs_compile%>%filter(codon==thistype)
   if(nrow(eachtype)==0){return(data.frame(codon=thistype,destination="allAA",effeSize=NA,pvalue=NA))}
-  pvalue<- (wilcox.test(eachtype$young,eachtype$old,alternative="l"))$p.value 
+  pvalue<- (wilcox.test(eachtype$young,eachtype$old))$p.value 
   effeSize<-mean(eachtype$old,na.rm=T)/mean(eachtype$young,na.rm=T)
   rel <- (mean(eachtype$old,na.rm=T)-mean(eachtype$young,na.rm=T))/
     ((mean(eachtype$old,na.rm=T)+mean(eachtype$young,na.rm=T))/2)
