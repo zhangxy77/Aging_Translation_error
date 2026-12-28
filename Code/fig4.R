@@ -854,106 +854,44 @@ dfanv$`Pr(>F)`
 #stopcodon P :3.422091e-01
 #tissue P:8.728136e-48
 
-#mouse_muscle
-load("rt_common.RData")
-load("readcount_mouse_muscle.RData")
-cds_m5 = 15;cds_m3 = 33;exten_m5 = 0;
-compRep <- list() # Composite replicates read count
-names(readcount)
-compRep$old<- composite(readcount[ names(readcount)[6:11]])
-compRep$young<- composite(readcount[ names(readcount)[1:5]])
-RTscore <- lapply(compRep, rt_efficiency, cds_m5, cds_m3, exten_m5 )
 
-young<-RTscore$young%>%dplyr::select(transcript,young=rte_ext)
-old<-RTscore$old %>%dplyr::select(transcript,old=rte_ext)
-dfmrg<-merge(young,old)%>%dplyr::select(1,2,3)%>%
-  dplyr::filter(young<0.5 & old <0.5) 
-colnames(dfmrg)[[1]] <- "gene"
-dfmrg$rel <- (dfmrg$old - dfmrg$young)/((dfmrg$old + dfmrg$young)/2)
-dfmrg <- na.omit(dfmrg)
-dfmrg_muscle<-merge(dfmrg,stopCdnSeq)%>%dplyr::select(c(1,4,5))%>%
-  mutate(tissue="Muscle")
-# kidney
-load("dfmrg_flt_2tissue.RData")
-dfmrg_flt_kidney <- dfmrg_flt[,c(1,3,7)]
-dfmrg_flt_kidney<-dfmrg_flt_kidney%>%rownames_to_column(var="gene")
-colnames(dfmrg_flt_kidney)[[4]] <- "Kidney"
-dfmrg_kidney<-merge(dfmrg_flt_kidney,stopCdnSeq)%>%dplyr::select(c(1,4,5))%>%
-  pivot_longer(cols = c("Kidney"),
-               names_to = "tissue",values_to ="rel"  )
-dfmrg_kidney <- dfmrg_kidney[,c(1,4,2,3)]
-# liver
-load("rt_common.RData")
-load("readcount_mouseAge.RData")
-cds_m5 = 15;cds_m3 = 33;exten_m5 = 0;
-compRep <- list() # Composite replicates read count
-names(readcount)
-compRep$old<- composite(readcount[ names(readcount)[19:21]])
-compRep$young<- composite(readcount[ names(readcount)[26:28]])
-RTscore <- lapply(compRep, rt_efficiency, cds_m5, cds_m3, exten_m5 )
+fit <- lm(rel_rate ~ stopcdn * tissue, data = dfmrg)
+dfanv <- anova(fit)
+print(dfanv)
 
-young<-RTscore$young%>%dplyr::select(transcript,young=rte_ext)
-old<-RTscore$old %>%dplyr::select(transcript,old=rte_ext)
-dfmrg<-merge(young,old)%>%dplyr::select(1,2,3)%>%
-  dplyr::filter(young<0.5 & old <0.5) 
-colnames(dfmrg)[[1]] <- "gene"
-dfmrg$rel <- (dfmrg$old - dfmrg$young)/((dfmrg$old + dfmrg$young)/2)
-dfmrg <- na.omit(dfmrg)
-dfmrg_liver<-merge(dfmrg,stopCdnSeq)%>%dplyr::select(c(1,4,5))%>%
-  mutate(tissue="Liver")
+dfF <- data.frame(
+  term = c("Tissue", "Stop codon"),
+  F    = c(dfanv["tissue",  "F value"],
+           dfanv["stopcdn", "F value"]),
+  P    = c(dfanv["tissue",  "Pr(>F)"],
+           dfanv["stopcdn", "Pr(>F)"])
+) %>%
+  mutate(term = factor(term, levels = c("Tissue", "Stop codon")))
 
-# brain
-load("rt_common.RData")
-load("readcount_mouse_brain.RData")
-cds_m5 = 15;cds_m3 = 33;exten_m5 = 0;
-compRep <- list() # Composite replicates read count
-names(readcount)
-compRep$old<- composite(readcount[ names(readcount)[1:2]])
-compRep$young<- composite(readcount[ names(readcount)[3:4]])
-RTscore <- lapply(compRep, rt_efficiency, cds_m5, cds_m3, exten_m5 )
+print(dfF)
 
-young<-RTscore$young%>%dplyr::select(transcript,young=rte_ext)
-old<-RTscore$old %>%dplyr::select(transcript,old=rte_ext)
-dfmrg<-merge(young,old)%>%dplyr::select(1,2,3)%>%
-  filter(young<0.5 & old <0.5) %>%
-  filter(young>0 & old >0)
-colnames(dfmrg)[[1]] <- "gene"
-dfmrg$rel <- (dfmrg$old - dfmrg$young)/((dfmrg$old + dfmrg$young)/2)
-dfmrg <- na.omit(dfmrg)
-dfmrg_brain<-merge(dfmrg,stopCdnSeq)%>%dplyr::select(c(1,4,5))%>%
-  mutate(tissue="Brain")
-
-
-
-dfmrg_tissue <- rbind(dfmrg_kidney,dfmrg_liver,dfmrg_muscle,dfmrg_brain)%>%group_by(tissue)%>%
-  dplyr::summarise(dfmean=mean(rel), 
-                   se=sd(rel)/sqrt(length(rel)))
-colnames(dfmrg_tissue)[1]<-"type"
-
-dfmrg_stopcdn<-rbind(dfmrg_kidney,dfmrg_liver,dfmrg_muscle,dfmrg_brain)%>%group_by(stopcdn)%>%
-  dplyr::summarise(dfmean=mean(rel), 
-                   se=sd(rel)/sqrt(length(rel)))
-colnames(dfmrg_stopcdn)[1]<-"type"
-
-dfpool<-rbind(dfmrg_tissue,dfmrg_stopcdn)
-dfpool$type<-factor(dfpool$type,levels = c("Kidney","Liver","Muscle","Brain","TGA","TAA","TAG"))
-dfpool$dffactor<-c(rep("tisuue",4),rep("ycodon",3))
-
-#stopcodon P :3.422091e-01
-#tissue P:8.728136e-48
-fig4g <-ggplot(dfpool,aes(x=type,y=dfmean))+
-  geom_errorbar(aes(ymax=dfmean+se,ymin=dfmean-se,width=0.2))+
-  scale_y_continuous(limits = c(0,0.7))+
-  geom_point(size=0.8)+
-  geom_vline(xintercept = 4.5, color = "red", linetype = "dashed", size = 1)+
-  annotate("segment",x=1,xend = 4,y=0.6,yend = 0.6)+
-  annotate("segment",x=5,xend = 7,y=0.6,yend = 0.6)+
-  annotate("text",x=2.5,y=0.65,label = "ANOVA~italic(P)~'= 8.73×'~10^-48",parse = TRUE,size=5)+
-  annotate("text",x=6,y=0.65,label="italic(P)~'= 0.34'",parse = TRUE,size=5)+
-  labs(x=NULL,y="Average aged−to−young relative\nincrease for readthrough rate" )+
-  theme_test()+
-  theme(axis.text.x = element_text(size = 18),
-        axis.text.y= element_text(size=16),
-        axis.title = element_text(size=18))
-
+fig4g <- ggplot(dfF, aes(x = term, y = F, fill = term)) +
+  geom_col(width = 0.6, color = "black") +
+  scale_fill_manual(values = c("Tissue"  = "#90BEE0",
+                               "Stop codon" = "#4B74B2")) +
+  scale_y_log10(
+    limits = c(1, max(dfF$F) * 2.5),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  # P 值用 plotmath 标注（位置按对数轴给）
+  annotate("text", x = 1, y = max(dfF$F) * 1.6,
+           label = "italic(P)~'= 8.73×'~10^-48",parse = TRUE, size = 5) +
+  annotate("text", x = 1, y = max(dfF$F) * 2.5,
+           label = "italic(F)~'= 77.8'",parse = TRUE, size = 5) +
+  annotate("text", x = 2, y = min(dfF$F) * 1.6,
+           label = "italic(P)~'= 0.34'",parse = TRUE, size = 5) +
+  annotate("text", x = 2, y = min(dfF$F) * 2.5,
+           label = "italic(F)~'= 1.1'",parse = TRUE, size = 5) +
+  labs(x=NULL,y = expression(ANOVA~italic(F)*"-statistic")) +
+  theme_test() +
+  theme(axis.text.x = element_text(size = 16),
+        axis.text.y = element_text(size = 14),
+        axis.title  = element_text(size = 16),
+        legend.position = "none",
+        plot.margin = margin(t = 15, r = 10, b = 10, l = 10))
 fig4g
