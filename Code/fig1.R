@@ -64,11 +64,11 @@ dfqsubs_flt<-lapply(1:nrow(dfqsubs), function(i){
 
 wilcox.test(dfqsubs_flt$wt,dfqsubs_flt$ep,paired = T, alternative = "l")
 #N=58,p-value = 3.922e-11, cutoff=0.01
-
+dfqsubs_flt$wt <- floor(dfqsubs_flt$wt * 10000) / 10000
 ###
 range(dfqsubs_flt)
-misincorp <- lapply(c(0.0001,0.001,0.002,0.005),function(thres){
-  dfdat<-dfqsubs_flt %>%dplyr::filter(wt > thres | ep > thres) %>% 
+misincorp <- lapply(c(0.0001,0.0006,0.001),function(thres){
+  dfdat<-dfqsubs_flt %>%dplyr::filter(wt > thres & ep > thres) %>% 
     dplyr::mutate(thres = thres) %>%
     dplyr::mutate(mw.p = wilcox.test(wt, ep, paired=T,alternative = "l")$p.value)
 }) %>% rbind.fill()
@@ -76,7 +76,7 @@ misincorp$mw.p%>%unique()
 misincorp$thres%>%table()
 dfplot_b<-misincorp%>%reshape2::melt(id.vars =c("thres","mw.p") )
 
-fig1d<-ggplot(dfplot_b,aes(x=factor(thres),y=value,fill=variable))+
+Fig1d<-ggplot(dfplot_b,aes(x=factor(thres),y=value,fill=variable))+
   geom_boxplot(outlier.colour=NA,position=position_dodge(0.8),
                key_glyph="rect",width=0.5,lwd=0.3,fatten =0.8)+
   stat_boxplot(geom = "errorbar",aes(ymin=..ymax..), width=0.2,lwd=0.3,outlier.shape = NA,
@@ -90,22 +90,20 @@ fig1d<-ggplot(dfplot_b,aes(x=factor(thres),y=value,fill=variable))+
   theme_test()+
   scale_y_continuous(breaks=c(0,0.005,0.01), labels = c("0","0.005","0.01"),
                      limits =c(0.0000,0.011) )+
-  scale_x_discrete(breaks = c(10**-4,10**-3,2*10**-3,5*10**-3),
-                   labels = c(expression( "1×"*10**-4),expression("1×"*10**-3),
-                              expression("2×"*10**-3),expression("5×"*10**-3) ) )+
+  scale_x_discrete(breaks = c(0.0001,0.0006,0.001),
+                   labels = c(expression( "1×"*10**-4),expression("6×"*10**-4),
+                              expression("1×"*10**-3)) )+
   theme(legend.position = "top",legend.key   = element_blank(),legend.key.size = unit(3,"mm"),
         axis.text = element_text(size = 16),axis.title = element_text(size = 18),
         legend.text = element_text(size=16))+
-  annotate("text",x=1,y=0.011,label=expression(italic(P) * " = " * "3.9×" * 10**-11 ),size=5)+
-  annotate("text",x=2,y=0.011,label=expression("1.8×" * 10**-10 ),size=5)+
-  annotate("text",x=3,y=0.011,label=expression("4.3×" * 10**-12),size=5)+
-  annotate("text",x=4,y=0.011,label=expression("3.8×" * 10**-5),size=5)+
-  annotate("text",x=1,y=0.0103,label=expression("(N" * " = " * "58)" ),size=5)+
-  annotate("text",x=2,y=0.0103,label=expression("(N" * " = " * "53)" ),size=5)+
-  annotate("text",x=3,y=0.0103,label=expression("(N" * " = " * "42)" ),size=5)+
-  annotate("text",x=4,y=0.0103,label=expression("(N" * " = " * "17)" ),size=5)
+  annotate("text",x=1,y=0.011,label=expression(italic(P) * " = " * "9.3×" * 10**-3 ),size=5)+
+  annotate("text",x=2,y=0.011,label=expression("1.9×" * 10**-2 ),size=5)+
+  annotate("text",x=3,y=0.011,label=expression("3.7×" * 10**-2 ),size=5)+
+  annotate("text",x=1,y=0.0103,label=expression("(N" * " = " * "11)" ),size=5)+
+  annotate("text",x=2,y=0.0103,label=expression("(N" * " = " * "10)" ),size=5)+
+  annotate("text",x=3,y=0.0103,label=expression("(N" * " = " * "9)" ),size=5)
 
-fig1d
+Fig1d
 
 #fig1f=============================
 load("rt_common.RData")
@@ -128,8 +126,8 @@ wilcox.test(dfmrg$WT,dfmrg$Mut,paired = T, alternative = "l")$p.value
 #n=221,p-value = 4.387029e-38
 range(dfmrg)
 
-readthr <- lapply( c(0.001,0.01,0.02,0.05),function(thres){
-  dfdat<-dfmrg %>%dplyr::filter(WT > thres | Mut > thres) %>% 
+readthr <- lapply( c( 0.001,0.003,0.01),function(thres){
+  dfdat<-dfmrg %>%dplyr::filter(WT > thres & Mut > thres) %>% 
     dplyr::mutate(thres = thres) %>%
     dplyr::mutate(mw.p = wilcox.test(WT, Mut, paired=T,alternative = "l")$p.value)
 }) %>% rbind.fill()
@@ -153,18 +151,16 @@ Fig1f<-ggplot(dfplot_f,aes(x=factor(thres),y=value,fill=variable))+
   theme_test()+
   scale_y_continuous(breaks=c(0,0.1,0.2), labels = c(0,0.1,0.2),
                      limits =c(0.0000,0.238) )+
-  scale_x_discrete(labels = c(0.001,0.01,0.02,0.05), 
-                   breaks = c(0.001,0.01,0.02,0.05))+
+  scale_x_discrete(labels = c(0.001,0.003,0.01), 
+                   breaks = c(0.001,0.003,0.01))+
   theme(legend.position = "top",legend.key   = element_blank(),legend.key.size = unit(3,"mm"),
         axis.text = element_text(size = 16),axis.title = element_text(size = 18),
         legend.text = element_text(size=16))+
-  annotate("text",x=1.1,y=0.238,label=expression(italic(P) * " = " * "4.4×" * 10**-38),size=5)+
-  annotate("text",x=2.1,y=0.238,label=expression("1.6×" * 10**-36),size=5)+
-  annotate("text",x=3,y=0.238,label=expression("1.6×" * 10**-32),size=5)+
-  annotate("text",x=4,y=0.238,label=expression("5.2×" * 10**-24),size=5)+
-  annotate("text",x=1.1,y=0.225,label=expression("(N" * " = " * "221)" ),size=5)+
-  annotate("text",x=2.1,y=0.225,label=expression("(N" * " = " * "211)" ),size=5)+
-  annotate("text",x=3,y=0.225,label=expression("(N" * " = " * "186)" ),size=5)+
-  annotate("text",x=4,y=0.225,label=expression("(N" * " = " * "134)" ),size=5)
+  annotate("text",x=1.1,y=0.238,label=expression(italic(P) * " = " * "5.5×" * 10**-35),size=5)+
+  annotate("text",x=2.1,y=0.238,label=expression("4.0×" * 10**-26),size=5)+
+  annotate("text",x=3,y=0.238,label=expression("6.3×" * 10**-12),size=5)+
+  annotate("text",x=1.1,y=0.225,label=expression("(N" * " = " * "202)" ),size=5)+
+  annotate("text",x=2.1,y=0.225,label=expression("(N" * " = " * "148)" ),size=5)+
+  annotate("text",x=3,y=0.225,label=expression("(N" * " = " * "44)" ),size=5)
 
 Fig1f
